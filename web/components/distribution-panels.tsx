@@ -769,6 +769,7 @@ export function BillingPanel({
           </label>
         </div>
         <ProductLines lines={lines} setLines={setLines} products={products} />
+        {lines.some((l) => l.priceType !== "wholesale") && (
         <div className="free-box" aria-label="Free issue">
           <label className="free-toggle">
             <input type="checkbox" checked={applyFree} onChange={(e) => setApplyFree(e.target.checked)} />
@@ -809,6 +810,7 @@ export function BillingPanel({
             </div>
           )}
         </div>
+        )}
         <div className="form-grid">
           <label>
             Invoice discount type

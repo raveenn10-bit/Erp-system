@@ -1592,3 +1592,14 @@ span.hl-special:not(.hl-chip) { background: none; color: #b8860b; }
 .rcpt-free { font-weight: 800; font-size: .9em; }
 .rcpt-tot { border: 2px solid #000; border-radius: 6px; padding: 5px 6px; margin-top: 8px; }
 .rcpt-grand { border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 3px 0; margin: 4px 0; }
+
+/* Section spacing + thin dividers (receipt and A4). */
+.rcpt-div { border-top: 1px solid #000; margin: 0; }
+.rcpt-gap { height: 10px; }
+.rcpt-sec { margin: 8px 0 4px; letter-spacing: .08em; }
+.ninv-page .inv-head { padding-bottom: 24px; margin-bottom: 18px; border-bottom: 1px solid #cfd8d8; }
+.ninv-page .ninv-brand p:last-of-type { margin-bottom: 0; }
+.ninv-page .ninv-parties { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid #cfd8d8; }
+.ninv-page .ninv-table { margin-bottom: 18px; }
+.ninv-page .ninv-bottom { padding-top: 18px; border-top: 1px solid #cfd8d8; }
+.ninv-page .ninv-sign { padding-top: 14px; border-top: 1px solid #e3e9e9; }

@@ -358,7 +358,7 @@ export function Pos({ products, customers, stocks, onPosted, userId, admin = fal
       </div>
 
       <section className="pos-sec pos-sec-free">
-        <label className="check-field"><input type="checkbox" checked={applyFree} onChange={(e) => setApplyFree(e.target.checked)} /> <Gift size={14} /> Free issue auto (50/100/200 g, retail only — wholesale නැත) · {calc.freeCount} free</label>
+        {(mode !== 'wholesale' || calc.freeCount > 0) && <label className="check-field"><input type="checkbox" checked={applyFree} onChange={(e) => setApplyFree(e.target.checked)} /> <Gift size={14} /> Free issue auto (50/100/200 g, retail only — wholesale නැත) · {calc.freeCount} free</label>}
       </section>
       <section className="pos-sec pos-sec-discount">
         <label className="pos-label"><Tag size={14} /> Discount · වට්ටම{special && customer?.special_discount_type !== 'none' ? ' (special customer)' : ''}</label>
