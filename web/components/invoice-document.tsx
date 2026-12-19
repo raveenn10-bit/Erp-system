@@ -56,14 +56,15 @@ function Table({ m, lines }: { m: InvoiceModel; lines: InvoiceModel['lines'] }) 
 
 /** "Free Issue  50g – / 100g – / 200g –" box, like the printed bill book. */
 function FreeIssueBox({ m }: { m: InvoiceModel }) {
+  const rows = m.freeIssue.filter((r) => r.qty > 0);
   return (
     <div className="ninv-freebox">
       <div className="ninv-freebox-head">Free Issue · නොමිලේ</div>
-      {m.freeIssue.map(r => (
+      {rows.map(r => (
         <div className="ninv-freebox-row" key={r.size}>
-          <span className="sz">{r.size}</span>
+          <span className="sz">{r.size}{r.items.length ? <small>{r.items.join(', ')}</small> : null}</span>
           <span className="dots" />
-          <b>{r.qty ? `${r.qty} pcs` : '–'}</b>
+          <b>{r.qty} FREE</b>
         </div>
       ))}
     </div>
@@ -156,11 +157,11 @@ export function InvoiceReceipt({ m, spec }: { m: InvoiceModel; spec: { dots: num
   return (
     <div className="rcpt" style={{ width: dots, fontSize: fs, paddingLeft: spec.marginDots, paddingRight: spec.marginDots }}>
       {spec.showLogo && <div className="rcpt-c"><img src="/nugathalawa-logo.jpg" alt="" style={{ display: 'block', margin: '0 auto', width: Math.round(dots * 0.32), height: Math.round(dots * 0.32), borderRadius: '50%', filter: 'grayscale(1) contrast(1.4)' }} /></div>}
-      <div className="rcpt-c rcpt-b" style={{ fontSize: fs * 1.15 }}>{m.business.name}</div>
+      <div className="rcpt-c rcpt-b rcpt-brand">{m.business.name}</div>
       {m.business.address && <div className="rcpt-c">{m.business.address}</div>}
       {m.business.phone && <div className="rcpt-c">Tel {m.business.phone}</div>}
-      {/* ≈0.25 inch clear space under the address (8 dots/mm × 6.35 mm). */}
-      <div style={{ height: 51 }} />
+      {/* 0.5 inch clear space (8 dots/mm × 12.7 mm) after the business contact block. */}
+      <div className="rcpt-address-gap" />
       <div className="rcpt-div" />
       <div className="rcpt-c rcpt-b rcpt-sec">SALES RECEIPT</div>
       <div className="rcpt-row"><span>Invoice</span><span>{m.number}</span></div>
@@ -185,13 +186,13 @@ export function InvoiceReceipt({ m, spec }: { m: InvoiceModel; spec: { dots: num
           {l.freeQty ? <div className="rcpt-row rcpt-free"><span>+ {l.freeQty} FREE ISSUE</span><span>FREE</span></div> : null}
         </div>
       ))}
-      <div className="rcpt-hr" />
+      <div className="rcpt-gap" /><div className="rcpt-div" />
       <div className="rcpt-row rcpt-sm"><span>Items: {m.lines.length}</span><span>Total qty: {m.lines.reduce((a, l) => a + l.qty - (l.freeQty || 0), 0)}</span></div>
       {m.freeCount > 0 && (
         <>
-          <div className="rcpt-hr" />
-          <div className="rcpt-b">FREE ISSUE · <span lang="si">නොමිලේ</span></div>
-          {m.freeIssue.filter(r => r.qty > 0).map(r => <div key={r.size} className="rcpt-row"><span>{r.size}</span><span className="rcpt-b">{r.qty} pcs</span></div>)}
+          <div className="rcpt-gap" /><div className="rcpt-div" /><div className="rcpt-gap" />
+          <div className="rcpt-c rcpt-b rcpt-free-title">FREE ISSUE · <span lang="si">නොමිලේ</span></div>
+          {m.freeIssue.filter(r => r.qty > 0).map(r => <div key={r.size} className="rcpt-free-summary"><span><b>{r.size}</b>{r.items.length ? ` · ${r.items.join(', ')}` : ''}</span><strong>{r.qty} FREE</strong></div>)}
         </>
       )}
       <div className="rcpt-gap" /><div className="rcpt-div" />
