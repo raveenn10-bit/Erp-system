@@ -8,7 +8,7 @@ import { Banknote, Check, ChevronUp, CreditCard, Crown, Gift, Minus, Package, Pa
 import { api, idempotency, money } from '@/lib/api';
 import { apiBase } from '@/lib/http';
 import { toast } from '@/lib/native';
-import { effectiveRules, freeForLines, freeNote, type FreeIssueRule } from '@/lib/free-issue';
+import { effectiveRules, freeForLines, freeNote, rulesForCustomer, type FreeIssueRule } from '@/lib/free-issue';
 
 export type PosProduct = {
   id: string; variant_id: string; name: string; sku: string; label: string; unit: string; grams?: number | null;
@@ -19,6 +19,7 @@ export type PosProduct = {
 export type PosCustomer = {
   id: string; shop_name: string; owner_name?: string; address?: string; phone?: string; credit_days: number; credit_limit_cents?: number;
   is_special?: number; pricing_package_id?: string | null; special_discount_type?: 'none' | 'percent' | 'fixed'; special_discount_value?: number; allow_full_credit?: number | null; area_name?: string | null;
+  special_free_issue_rules?: string | FreeIssueRule[] | null;
 };
 type Stock = { warehouse_id: string; warehouse: string; variant_id: string; quantity: number };
 type Mode = 'wholesale' | 'retail' | 'special';
@@ -140,7 +141,11 @@ export function Pos({ products, customers, stocks, onPosted, userId, admin = fal
   }
   const mult = (p?: PosProduct) => Math.max(1, p?.stock_multiplier || 1);
 
-  const rules = useMemo(() => effectiveRules(printSettings.data?.freeIssueRules, products), [printSettings.data, products]);
+  const globalRules = useMemo(() => effectiveRules(printSettings.data?.freeIssueRules, products), [printSettings.data, products]);
+  const rules = useMemo(
+    () => rulesForCustomer(globalRules, customer?.special_free_issue_rules, special),
+    [globalRules, customer?.special_free_issue_rules, special],
+  );
   // Cart key = "variantId|priceType" so one bill can hold the same item at retail AND wholesale.
   const keyOf = (v: string, pt: Mode) => `${v}|${pt}`;
   const lines = useMemo(() => Object.entries(cart).filter(([, n]) => n > 0).map(([key, quantity]) => {
@@ -358,7 +363,7 @@ export function Pos({ products, customers, stocks, onPosted, userId, admin = fal
       </div>
 
       <section className="pos-sec pos-sec-free">
-        <label className="check-field"><input type="checkbox" checked={applyFree} onChange={(e) => setApplyFree(e.target.checked)} /> <Gift size={14} /> Free issue auto (50/100/200 g, retail only — wholesale නැත) · {calc.freeCount} free</label>
+        {(mode !== 'wholesale' || calc.freeCount > 0) && <label className="check-field"><input type="checkbox" checked={applyFree} onChange={(e) => setApplyFree(e.target.checked)} /> <Gift size={14} /> Free issue auto (50/100/200 g, retail only — wholesale නැත) · {calc.freeCount} free</label>}
       </section>
       <section className="pos-sec pos-sec-discount">
         <label className="pos-label"><Tag size={14} /> Discount · වට්ටම{special && customer?.special_discount_type !== 'none' ? ' (special customer)' : ''}</label>
